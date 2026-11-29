@@ -205,6 +205,8 @@ router.get(
     res.cookie("seller_token", null, {
       expires: new Date(Date.now()),
       httpOnly: true,
+      sameSite: process.env.NODE_ENV === "PRODUCTION" ? "none" : "lax",
+      secure: process.env.NODE_ENV === "PRODUCTION",
     });
     res.status(201).json({
       success: true,

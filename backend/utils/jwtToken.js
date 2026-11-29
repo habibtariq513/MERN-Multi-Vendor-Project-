@@ -7,8 +7,9 @@ const sendToken = (user, statusCode, res) => {
     .status(statusCode)
     .cookie("token", token, {
       httpOnly: true,
-      sameSite: "lax",
+      sameSite: process.env.NODE_ENV === "PRODUCTION" ? "none" : "lax",
       secure: process.env.NODE_ENV === "PRODUCTION",
+      maxAge: 90 * 24 * 60 * 60 * 1000,
     })
     .json({
       success: true,

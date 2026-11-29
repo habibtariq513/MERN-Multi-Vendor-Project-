@@ -1,4 +1,7 @@
 node_modules/
 dist/
 /backend/config/.env
-/frontend/.env.local
+/.env
+/frontend/.env
+/frontend/.env.*
+!/frontend/.env.example

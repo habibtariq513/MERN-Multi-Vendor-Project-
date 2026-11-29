@@ -7,22 +7,21 @@ process.on("uncaughtException", (err) => {
   console.log(`shutting down the server for handling uncaught exception`);
 });
 
-// connect db
-connectDatabase();
-
-// create server
-const server = app.listen(process.env.PORT, () => {
-  console.log(
-    `Server is running on http://localhost:${process.env.PORT}`
-  );
+connectDatabase().catch((error) => {
+  console.error(`Database connection failed: ${error.message}`);
 });
 
-// unhandled promise rejection
-process.on("unhandledRejection", (err) => {
-  console.log(`Shutting down the server for ${err.message}`);
-  console.log(`shutting down the server for unhandle promise rejection`);
-
-  server.close(() => {
-    process.exit(1);
+if (!process.env.VERCEL) {
+  const server = app.listen(process.env.PORT || 8000, () => {
+    console.log(`Server is running on port ${process.env.PORT || 8000}`);
   });
-});
+
+  process.on("unhandledRejection", (err) => {
+    console.log(`Shutting down the server for ${err.message}`);
+    server.close(() => {
+      process.exit(1);
+    });
+  });
+}
+
+module.exports = app;
