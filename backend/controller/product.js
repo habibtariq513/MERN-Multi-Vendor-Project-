@@ -8,6 +8,20 @@ const unlinkUploadedFiles = require("../utils/unlinkUploadedFiles");
 const { upload } = require("../multer");
 const { isSeller } = require("../middleware/auth");
 const { isAuthenticated } = require("../middleware/auth");
+const { isAdmin } = require("../middleware/auth");
+
+router.get(
+  "/admin-all-products",
+  isAuthenticated,
+  isAdmin("Admin"),
+  catchAsyncErrors(async (req, res) => {
+    const products = await Product.find().sort({ createdAt: -1 });
+    res.status(200).json({
+      success: true,
+      products,
+    });
+  })
+);
 
 router.put(
   "/create-new-review",

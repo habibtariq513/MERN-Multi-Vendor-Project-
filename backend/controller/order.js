@@ -8,6 +8,23 @@ const ErrorHandler = require("../utils/ErrorHandler");
 const catchAsyncErrors = require("../middleware/catchAsyncErrors");
 const { isAuthenticated } = require("../middleware/auth");
 const { isSeller } = require("../middleware/auth");
+const { isAdmin } = require("../middleware/auth");
+
+router.get(
+  "/admin-all-orders",
+  isAuthenticated,
+  isAdmin("Admin"),
+  catchAsyncErrors(async (req, res) => {
+    const orders = await Order.find().sort({
+      deliveredAt: -1,
+      createdAt: -1,
+    });
+    res.status(200).json({
+      success: true,
+      orders,
+    });
+  })
+);
 
 const router = express.Router();
 

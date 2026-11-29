@@ -37,3 +37,16 @@ exports.isSeller = catchAsyncErrors(async (req, res, next) => {
 
   next();
 });
+
+exports.isAdmin = (...roles) =>
+  catchAsyncErrors(async (req, res, next) => {
+    if (!req.user || !roles.includes(req.user.role)) {
+      return next(
+        new ErrorHandler(
+          `${req.user?.role || "User"} can not access this resources!`,
+          403
+        )
+      );
+    }
+    next();
+  });

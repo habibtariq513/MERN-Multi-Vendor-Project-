@@ -7,6 +7,20 @@ const ErrorHandler = require("../utils/ErrorHandler");
 const unlinkUploadedFiles = require("../utils/unlinkUploadedFiles");
 const { upload } = require("../multer");
 const { isSeller } = require("../middleware/auth");
+const { isAuthenticated, isAdmin } = require("../middleware/auth");
+
+router.get(
+  "/admin-all-events",
+  isAuthenticated,
+  isAdmin("Admin"),
+  catchAsyncErrors(async (req, res) => {
+    const events = await Event.find().sort({ createdAt: -1 });
+    res.status(200).json({
+      success: true,
+      events,
+    });
+  })
+);
 
 router.post(
   "/create-event",

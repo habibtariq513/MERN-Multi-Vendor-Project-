@@ -10,6 +10,36 @@ const ErrorHandler = require("../utils/ErrorHandler");
 const { upload } = require("../multer");
 const sendShopToken = require("../utils/shopToken");
 const { isSeller } = require("../middleware/auth");
+const { isAuthenticated, isAdmin } = require("../middleware/auth");
+
+router.get(
+  "/admin-all-sellers",
+  isAuthenticated,
+  isAdmin("Admin"),
+  catchAsyncErrors(async (req, res) => {
+    const sellers = await Shop.find().sort({ createdAt: -1 });
+    res.status(200).json({
+      success: true,
+      sellers,
+    });
+  })
+);
+
+router.delete(
+  "/delete-seller/:id",
+  isAuthenticated,
+  isAdmin("Admin"),
+  catchAsyncErrors(async (req, res, next) => {
+    const seller = await Shop.findByIdAndDelete(req.params.id);
+    if (!seller) {
+      return next(new ErrorHandler("Seller not found", 404));
+    }
+    res.status(200).json({
+      success: true,
+      message: "Seller deleted successfully!",
+    });
+  })
+);
 
 router.post("/create-shop", upload.single("file"), async (req, res, next) => {
   try {

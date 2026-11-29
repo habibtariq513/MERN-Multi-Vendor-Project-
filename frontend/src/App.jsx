@@ -2,6 +2,7 @@ import { Navigate, Route, Routes } from "react-router-dom";
 import { useEffect } from "react";
 import ProtectedRoute from "./routes/ProtectedRoute.jsx";
 import SellerProtectedRoute from "./routes/SellerProtectedRoute.jsx";
+import AdminProtectedRoute from "./routes/AdminProtectedRoute.jsx";
 import store from "./redux/store.js";
 import { loadSeller } from "./redux/actions/seller.js";
 import { getAllProducts } from "./redux/actions/product.js";
@@ -35,6 +36,9 @@ import {
   ShopDashboardPage,
   ShopAllOrdersPage,
 } from "./ShopRoutes.js";
+import AdminDashboardPage from "./pages/Admin/AdminDashboardPage.jsx";
+import AdminListPage from "./pages/Admin/AdminListPage.jsx";
+import UserInboxPage from "./pages/UserInboxPage.jsx";
 
 function App() {
   useEffect(() => {
@@ -88,6 +92,14 @@ function App() {
       <Route
         path="/order/success"
         element={<OrderSuccessPage />}
+      />
+      <Route
+        path="/inbox"
+        element={
+          <ProtectedRoute>
+            <UserInboxPage />
+          </ProtectedRoute>
+        }
       />
       <Route path="/shop-create" element={<ShopCreatePage />} />
       <Route
@@ -163,6 +175,31 @@ function App() {
           </SellerProtectedRoute>
         }
       />
+      <Route
+        path="/admin/dashboard"
+        element={
+          <AdminProtectedRoute>
+            <AdminDashboardPage />
+          </AdminProtectedRoute>
+        }
+      />
+      {[
+        ["admin-orders", "orders"],
+        ["admin-sellers", "sellers"],
+        ["admin-users", "users"],
+        ["admin-products", "products"],
+        ["admin-events", "events"],
+      ].map(([path, type]) => (
+        <Route
+          key={path}
+          path={`/${path}`}
+          element={
+            <AdminProtectedRoute>
+              <AdminListPage type={type} />
+            </AdminProtectedRoute>
+          }
+        />
+      ))}
       <Route path="*" element={<Navigate to="/login" replace />} />
     </Routes>
   );
