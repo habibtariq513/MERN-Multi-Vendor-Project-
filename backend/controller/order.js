@@ -10,6 +10,8 @@ const { isAuthenticated } = require("../middleware/auth");
 const { isSeller } = require("../middleware/auth");
 const { isAdmin } = require("../middleware/auth");
 
+const router = express.Router();
+
 router.get(
   "/admin-all-orders",
   isAuthenticated,
@@ -25,8 +27,6 @@ router.get(
     });
   })
 );
-
-const router = express.Router();
 
 router.post(
   "/create-order",
