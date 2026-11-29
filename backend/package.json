@@ -19,7 +19,8 @@
     "jsonwebtoken": "latest",
     "mongoose": "6.13.12",
     "multer": "latest",
-    "nodemailer": "latest"
+    "nodemailer": "latest",
+    "stripe": "^23.2.0"
   },
   "devDependencies": {
     "nodemon": "latest"

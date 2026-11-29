@@ -40,6 +40,9 @@ const orderSchema = new mongoose.Schema({
     type: String,
     default: "Processing",
   },
+  deliveredAt: {
+    type: Date,
+  },
   createdAt: {
     type: Date,
     default: Date.now,

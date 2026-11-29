@@ -2,23 +2,35 @@ import React from "react";
 import styles from "../../styles/styles.js";
 import { backend_url } from "../../server.js";
 import CountDown from "./CountDown.jsx";
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
+import { Link } from "react-router-dom";
 import { toast } from "react-toastify";
 import { addToCart } from "../../redux/actions/cart.js";
 
 const EventCard = ({ active, data }) => {
   const dispatch = useDispatch();
+  const { cart } = useSelector((state) => state.cart);
   if (!data) return null;
 
   const image = data.images?.[0]
     ? `${backend_url}${data.images[0]}`
     : data.image_Url?.[0]?.url || "";
   const addItemToCart = () => {
+    const itemId = data._id || data.id;
+    if (
+      (cart || []).some(
+        (item) => String(item._id || item.id) === String(itemId)
+      )
+    ) {
+      toast.error("Item already in cart!");
+      return;
+    }
     if (typeof data.stock === "number" && data.stock < 1) {
       toast.error("Product stock limited!");
       return;
     }
     dispatch(addToCart({ ...data, qty: 1 }));
+    toast.success("Item added to cart successfully!");
   };
 
   return (
@@ -35,7 +47,12 @@ const EventCard = ({ active, data }) => {
         />
       </div>
       <div className="flex w-full flex-col justify-center lg:w-1/2 lg:px-6">
-        <h2 className={styles.productTitle}>{data.name}</h2>
+        <Link
+          to={`/product/${encodeURIComponent(data._id)}?isEvent=true`}
+          className={styles.productTitle}
+        >
+          {data.name}
+        </Link>
         <p>{data.description}</p>
         <div className="flex justify-between py-2">
           <div className="flex">

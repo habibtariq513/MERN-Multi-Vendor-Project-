@@ -19,6 +19,7 @@ import {
   ProfilePage,
   CheckoutPage,
   PaymentPage,
+  OrderSuccessPage,
   ShopCreatePage,
   SellerActivationPage,
   ShopLoginPage,
@@ -32,6 +33,7 @@ import {
   ShopCreateProductPage,
   ShopCreateEventsPage,
   ShopDashboardPage,
+  ShopAllOrdersPage,
 } from "./ShopRoutes.js";
 
 function App() {
@@ -82,6 +84,10 @@ function App() {
             <PaymentPage />
           </ProtectedRoute>
         }
+      />
+      <Route
+        path="/order/success"
+        element={<OrderSuccessPage />}
       />
       <Route path="/shop-create" element={<ShopCreatePage />} />
       <Route
@@ -146,6 +152,14 @@ function App() {
         element={
           <SellerProtectedRoute>
             <ShopAllCouponsPage />
+          </SellerProtectedRoute>
+        }
+      />
+      <Route
+        path="/dashboard-orders"
+        element={
+          <SellerProtectedRoute>
+            <ShopAllOrdersPage />
           </SellerProtectedRoute>
         }
       />

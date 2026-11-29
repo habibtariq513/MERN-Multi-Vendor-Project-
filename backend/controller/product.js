@@ -7,6 +7,61 @@ const ErrorHandler = require("../utils/ErrorHandler");
 const unlinkUploadedFiles = require("../utils/unlinkUploadedFiles");
 const { upload } = require("../multer");
 const { isSeller } = require("../middleware/auth");
+const { isAuthenticated } = require("../middleware/auth");
+
+router.put(
+  "/create-new-review",
+  isAuthenticated,
+  catchAsyncErrors(async (req, res, next) => {
+    const { user, rating, comment, productId, orderId } = req.body;
+    const product = await Product.findById(productId);
+
+    if (!product) {
+      return next(new ErrorHandler("Product not found", 404));
+    }
+
+    const review = {
+      user: user || req.user,
+      rating: Number(rating),
+      comment,
+      productId,
+    };
+    const isReviewed = product.reviews.find(
+      (rev) => String(rev.user?._id || rev.user) === String(req.user._id)
+    );
+
+    if (isReviewed) {
+      isReviewed.rating = review.rating;
+      isReviewed.comment = review.comment;
+      isReviewed.user = review.user;
+    } else {
+      product.reviews.push(review);
+    }
+
+    let avg = 0;
+    product.reviews.forEach((rev) => {
+      avg += Number(rev.rating);
+    });
+    product.ratings =
+      product.reviews.length > 0 ? avg / product.reviews.length : 0;
+
+    await product.save({ validateBeforeSave: false });
+
+    if (orderId) {
+      const Order = require("../model/order");
+      await Order.updateOne(
+        { _id: orderId, "cart._id": productId },
+        { $set: { "cart.$[item].isReviewed": true } },
+        { arrayFilters: [{ "item._id": productId }] }
+      );
+    }
+
+    res.status(200).json({
+      success: true,
+      message: "Reviewed succesfully!",
+    });
+  })
+);
 
 router.get(
   "/get-all-products",

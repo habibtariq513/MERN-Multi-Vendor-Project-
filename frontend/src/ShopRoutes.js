@@ -4,6 +4,7 @@ import ShopAllProductsPage from "./pages/Shop/ShopAllProductsPage.jsx";
 import ShopCreateEventsPage from "./pages/Shop/ShopCreateEventsPage.jsx";
 import ShopAllEventsPage from "./pages/Shop/ShopAllEventsPage.jsx";
 import ShopAllCouponsPage from "./pages/Shop/ShopAllCouponsPage.jsx";
+import ShopAllOrdersPage from "./pages/Shop/ShopAllOrdersPage.jsx";
 
 export {
   ShopDashboardPage,
@@ -12,4 +13,5 @@ export {
   ShopCreateEventsPage,
   ShopAllEventsPage,
   ShopAllCouponsPage,
+  ShopAllOrdersPage,
 };

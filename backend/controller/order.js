@@ -7,6 +7,7 @@ const mongoose = require("mongoose");
 const ErrorHandler = require("../utils/ErrorHandler");
 const catchAsyncErrors = require("../middleware/catchAsyncErrors");
 const { isAuthenticated } = require("../middleware/auth");
+const { isSeller } = require("../middleware/auth");
 
 const router = express.Router();
 
@@ -151,6 +152,104 @@ router.post(
       success: true,
       orders,
       totalPrice: orders.reduce((sum, order) => sum + order.totalPrice, 0),
+    });
+  })
+);
+
+router.get(
+  "/get-seller-orders",
+  isSeller,
+  catchAsyncErrors(async (req, res) => {
+    const orders = await Order.find({ shopId: String(req.seller._id) }).sort({
+      createdAt: -1,
+    });
+    res.status(200).json({
+      success: true,
+      orders,
+    });
+  })
+);
+
+router.get(
+  "/get-user-orders",
+  isAuthenticated,
+  catchAsyncErrors(async (req, res) => {
+    const orders = await Order.find({ user: req.user._id }).sort({
+      createdAt: -1,
+    });
+    res.status(200).json({
+      success: true,
+      orders,
+    });
+  })
+);
+
+router.get(
+  "/get-order/:id",
+  catchAsyncErrors(async (req, res, next) => {
+    const order = await Order.findById(req.params.id);
+    if (!order) {
+      return next(new ErrorHandler("Order not found with this id", 400));
+    }
+    res.status(200).json({
+      success: true,
+      order,
+    });
+  })
+);
+
+router.put(
+  "/update-order-status/:id",
+  isSeller,
+  catchAsyncErrors(async (req, res, next) => {
+    const order = await Order.findById(req.params.id);
+    if (!order) {
+      return next(new ErrorHandler("Order not found with this id", 400));
+    }
+    if (String(order.shopId) !== String(req.seller._id)) {
+      return next(new ErrorHandler("You cannot update this order", 403));
+    }
+
+    const previousStatus = order.status;
+    order.status = req.body.status;
+
+    if (
+      req.body.status === "Transferred to delivery partner" &&
+      previousStatus !== "Transferred to delivery partner"
+    ) {
+      for (const item of order.cart) {
+        const product = await Product.findById(item._id);
+        if (product) {
+          const quantity = Number(item.qty || 1);
+          product.stock = Math.max(0, product.stock - quantity);
+          product.sold_out = Number(product.sold_out || 0) + quantity;
+          await product.save({ validateBeforeSave: false });
+        } else {
+          const event = await Event.findById(item._id);
+          if (event) {
+            const quantity = Number(item.qty || 1);
+            event.stock = Math.max(0, event.stock - quantity);
+            event.sold_out = Number(event.sold_out || 0) + quantity;
+            await event.save({ validateBeforeSave: false });
+          }
+        }
+      }
+    }
+
+    if (req.body.status === "Delivered") {
+      order.deliveredAt = Date.now();
+      if (order.paymentInfo?.type === "Cash on Delivery") {
+        order.paymentInfo = {
+          ...order.paymentInfo,
+          status: "Paid",
+        };
+      }
+    }
+
+    await order.save({ validateBeforeSave: false });
+    res.status(200).json({
+      success: true,
+      order,
     });
   })
 );

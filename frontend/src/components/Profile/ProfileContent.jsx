@@ -3,6 +3,8 @@ import {
   AiOutlineArrowRight,
   AiOutlineCamera,
   AiOutlineDelete,
+  AiFillStar,
+  AiOutlineStar,
 } from "react-icons/ai";
 import { MdTrackChanges } from "react-icons/md";
 import { useDispatch, useSelector } from "react-redux";
@@ -226,6 +228,46 @@ const getRows = () =>
   }));
 
 const AllOrders = () => {
+  const { user } = useSelector((state) => state.user);
+  const [orders, setOrders] = useState([]);
+  const [open, setOpen] = useState(false);
+  const [selectedItem, setSelectedItem] = useState(null);
+  const [selectedOrderId, setSelectedOrderId] = useState("");
+  const [rating, setRating] = useState(1);
+  const [comment, setComment] = useState("");
+
+  useEffect(() => {
+    axios
+      .get(`${server}/order/get-user-orders`, { withCredentials: true })
+      .then(({ data }) => setOrders(data.orders || []))
+      .catch((error) =>
+        toast.error(error.response?.data?.message || "Unable to load orders")
+      );
+  }, []);
+
+  const reviewHandler = async (event) => {
+    event.preventDefault();
+    try {
+      await axios.put(
+        `${server}/product/create-new-review`,
+        {
+          user,
+          rating,
+          comment,
+          productId: selectedItem._id,
+          orderId: selectedOrderId,
+        },
+        { withCredentials: true }
+      );
+      toast.success("Reviewed succesfully!");
+      setRating(1);
+      setComment("");
+      setOpen(false);
+    } catch (error) {
+      toast.error(error.response?.data?.message || "Unable to submit review");
+    }
+  };
+
   const columns = [
     { field: "id", headerName: "Order ID", minWidth: 150, flex: 0.7 },
     { field: "status", headerName: "Status", minWidth: 130, flex: 0.7 },
@@ -247,10 +289,88 @@ const AllOrders = () => {
     },
   ];
 
+  const rows = orders.map((order) => ({
+    id: order._id,
+    itemsQty: order.cart?.length || 0,
+    total: `US$ ${Number(order.totalPrice || 0).toFixed(2)}`,
+    status: order.status,
+  }));
+
   return (
-    <div className="pl-8 pt-1 h-[400px]">
-      <DataGrid rows={getRows()} columns={columns} disableRowSelectionOnClick />
-    </div>
+    <>
+      <div className="pl-8 pt-1 h-[400px]">
+        <DataGrid rows={rows} columns={columns} disableRowSelectionOnClick />
+      </div>
+      {orders.map((order) =>
+        order.cart?.map((item, index) =>
+          order.status === "Delivered" ? (
+            <div key={`${order._id}-${index}`} className="mb-3 ml-8">
+              <span className="mr-3">{item.name}</span>
+              <button
+                type="button"
+                className="text-blue-600 underline"
+                onClick={() => {
+                  setSelectedItem(item);
+                  setSelectedOrderId(order._id);
+                  setOpen(true);
+                }}
+              >
+                Write a review
+              </button>
+            </div>
+          ) : null
+        )
+      )}
+      {open && (
+        <div className="fixed left-0 top-0 z-50 flex h-full w-full items-center justify-center bg-black/30">
+          <div className="w-[90%] max-w-[500px] rounded bg-white p-5">
+            <h2 className="mb-4 text-xl font-[600]">Write a review</h2>
+            <form onSubmit={reviewHandler}>
+              <div className="mb-4 flex">
+                {[1, 2, 3, 4, 5].map((star) =>
+                  star <= rating ? (
+                    <AiFillStar
+                      key={star}
+                      size={30}
+                      className="cursor-pointer text-yellow-500"
+                      onClick={() => setRating(star)}
+                    />
+                  ) : (
+                    <AiOutlineStar
+                      key={star}
+                      size={30}
+                      className="cursor-pointer"
+                      onClick={() => setRating(star)}
+                    />
+                  )
+                )}
+              </div>
+              <textarea
+                className={styles.input}
+                required
+                value={comment}
+                onChange={(event) => setComment(event.target.value)}
+                placeholder="Write your review..."
+              />
+              <div className="mt-4 flex gap-3">
+                <input
+                  type="submit"
+                  value="Submit"
+                  className={`${styles.button} !h-[40px] cursor-pointer !rounded`}
+                />
+                <button
+                  type="button"
+                  className={`${styles.button} !h-[40px] !rounded bg-gray-600`}
+                  onClick={() => setOpen(false)}
+                >
+                  Cancel
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+    </>
   );
 };
 

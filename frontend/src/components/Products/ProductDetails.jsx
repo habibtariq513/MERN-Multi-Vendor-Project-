@@ -21,6 +21,7 @@ const ProductDetails = ({ data }) => {
   const dispatch = useDispatch();
   const { products, allProducts } = useSelector((state) => state.products);
   const { wishlist } = useSelector((state) => state.wishlist);
+  const { cart } = useSelector((state) => state.cart);
 
   const incrementCount = () => {
     if (typeof data?.stock === "number" && count >= data.stock) {
@@ -69,6 +70,14 @@ const ProductDetails = ({ data }) => {
     }
   };
   const addItemToCart = () => {
+    if (
+      (cart || []).some(
+        (item) => String(item._id || item.id) === String(itemId)
+      )
+    ) {
+      toast.error("Item already in cart!");
+      return;
+    }
     if (typeof data.stock === "number" && data.stock < count) {
       toast.error("Product stock limited!");
       return;
