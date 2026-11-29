@@ -237,13 +237,22 @@ const AllOrders = () => {
   const [comment, setComment] = useState("");
 
   useEffect(() => {
-    axios
-      .get(`${server}/order/get-user-orders`, { withCredentials: true })
-      .then(({ data }) => setOrders(data.orders || []))
-      .catch((error) =>
-        toast.error(error.response?.data?.message || "Unable to load orders")
-      );
+    loadUserOrders();
   }, []);
+
+  const loadUserOrders = async () => {
+    try {
+      const { data } = await axios.get(
+        `${server}/order/get-user-orders`,
+        { withCredentials: true }
+      );
+      setOrders(data.orders || []);
+    } catch (error) {
+      toast.error(
+        error.response?.data?.message || "Unable to load orders"
+      );
+    }
+  };
 
   const reviewHandler = async (event) => {
     event.preventDefault();
@@ -255,11 +264,13 @@ const AllOrders = () => {
           rating,
           comment,
           productId: selectedItem._id,
+          _id: selectedItem._id,
           orderId: selectedOrderId,
         },
         { withCredentials: true }
       );
       toast.success("Reviewed succesfully!");
+      await loadUserOrders();
       setRating(1);
       setComment("");
       setOpen(false);
@@ -306,17 +317,19 @@ const AllOrders = () => {
           order.status === "Delivered" ? (
             <div key={`${order._id}-${index}`} className="mb-3 ml-8">
               <span className="mr-3">{item.name}</span>
-              <button
-                type="button"
-                className="text-blue-600 underline"
-                onClick={() => {
-                  setSelectedItem(item);
-                  setSelectedOrderId(order._id);
-                  setOpen(true);
-                }}
-              >
-                Write a review
-              </button>
+              {!item.isReviewed && (
+                <button
+                  type="button"
+                  className="text-blue-600 underline"
+                  onClick={() => {
+                    setSelectedItem(item);
+                    setSelectedOrderId(order._id);
+                    setOpen(true);
+                  }}
+                >
+                  Write a review
+                </button>
+              )}
             </div>
           ) : null
         )

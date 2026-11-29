@@ -1,8 +1,18 @@
 const mongoose = require("mongoose");
 
+const cartItemSchema = new mongoose.Schema(
+  {
+    isReviewed: {
+      type: Boolean,
+      default: false,
+    },
+  },
+  { strict: false }
+);
+
 const orderSchema = new mongoose.Schema({
   cart: {
-    type: [mongoose.Schema.Types.Mixed],
+    type: [cartItemSchema],
     required: true,
   },
   shippingAddress: {

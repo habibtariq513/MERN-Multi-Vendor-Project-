@@ -27,7 +27,7 @@ router.put(
   "/create-new-review",
   isAuthenticated,
   catchAsyncErrors(async (req, res, next) => {
-    const { user, rating, comment, productId, orderId } = req.body;
+    const { user, rating, comment, productId, orderId, _id } = req.body;
     const product = await Product.findById(productId);
 
     if (!product) {
@@ -63,11 +63,18 @@ router.put(
 
     if (orderId) {
       const Order = require("../model/order");
-      await Order.updateOne(
-        { _id: orderId, "cart._id": productId },
-        { $set: { "cart.$[item].isReviewed": true } },
-        { arrayFilters: [{ "item._id": productId }] }
-      );
+      const order = await Order.findById(orderId);
+      if (order) {
+        const itemId = _id || productId;
+        order.cart.forEach((item) => {
+          if (
+            String(item._id || item.id || "") === String(itemId)
+          ) {
+            item.isReviewed = true;
+          }
+        });
+        await order.save({ validateBeforeSave: false });
+      }
     }
 
     res.status(200).json({
