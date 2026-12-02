@@ -1,17 +1,21 @@
 const multer = require("multer");
-const path = require("path");
 
-const storage = multer.diskStorage({
-    destination: function (req,res,cb){
-        cb(null, path.join(__dirname, "uploads"));
-    },
-    filename: function (req,file,cb) {
-        const uniqueSuffix = Date.now() + "-" + Math.round(Math.random() * 1e9);
-        const filename = path
-            .basename(file.originalname, path.extname(file.originalname))
-            .replace(/[^a-zA-Z0-9_-]/g, "_");
-        cb(null,filename + "-" + uniqueSuffix + ".png");
-    },
+const storage = multer.memoryStorage();
+
+const fileFilter = (req, file, cb) => {
+  if (file.mimetype && file.mimetype.startsWith("image/")) {
+    cb(null, true);
+  } else {
+    cb(new Error("Only image files are allowed!"), false);
+  }
+};
+
+const upload = multer({
+  storage,
+  fileFilter,
+  limits: {
+    fileSize: 5 * 1024 * 1024, // 5 MB
+  },
 });
 
-exports.upload = multer({storage: storage});
+module.exports = { upload };

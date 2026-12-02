@@ -1,7 +1,5 @@
 const express = require("express");
-const path = require("path");
 const router = express.Router();
-const fs = require("fs");
 const jwt = require("jsonwebtoken");
 const sendMail = require("../utils/sendMail");
 const Shop = require("../model/shop");
@@ -9,6 +7,7 @@ const catchAsyncErrors = require("../middleware/catchAsyncErrors");
 const ErrorHandler = require("../utils/ErrorHandler");
 const { upload } = require("../multer");
 const sendShopToken = require("../utils/shopToken");
+const { uploadBufferToCloudinary } = require("../utils/cloudinary");
 const { isSeller } = require("../middleware/auth");
 const { isAuthenticated, isAdmin } = require("../middleware/auth");
 
@@ -51,21 +50,21 @@ router.post("/create-shop", upload.single("file"), async (req, res, next) => {
     const sellerEmail = await Shop.findOne({ email });
 
     if (sellerEmail) {
-      const filePath = path.join(__dirname, "../uploads", req.file.filename);
-      fs.unlink(filePath, (error) => {
-        if (error) console.log(error);
-      });
       return next(new ErrorHandler("User already exists", 400));
     }
 
-    const filename = req.file.filename;
+    const uploaded = await uploadBufferToCloudinary(
+      req.file.buffer,
+      "multi-vendor/shops"
+    );
+
     const seller = {
       name,
       email,
       password,
       avatar: {
-        public_id: filename,
-        url: filename,
+        public_id: uploaded.public_id,
+        url: uploaded.secure_url,
       },
       address,
       phoneNumber,
