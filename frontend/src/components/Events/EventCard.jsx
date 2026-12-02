@@ -1,6 +1,6 @@
 import React from "react";
 import styles from "../../styles/styles.js";
-import { backend_url } from "../../server.js";
+import getImageUrl from "../../utils/getImageUrl.js";
 import CountDown from "./CountDown.jsx";
 import { useDispatch, useSelector } from "react-redux";
 import { Link } from "react-router-dom";
@@ -12,9 +12,7 @@ const EventCard = ({ active, data }) => {
   const { cart } = useSelector((state) => state.cart);
   if (!data) return null;
 
-  const image = data.images?.[0]
-    ? `${backend_url}${data.images[0]}`
-    : data.image_Url?.[0]?.url || "";
+  const image = getImageUrl(data.images?.[0] || data.image_Url?.[0]);
   const addItemToCart = () => {
     const itemId = data._id || data.id;
     if (

@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import { useSelector } from "react-redux";
 import styles from "../../styles/styles.js";
-import { backend_url } from "../../server.js";
+import getImageUrl from "../../utils/getImageUrl.js";
 
 const ProductDetailsInfo = ({ data }) => {
   const [active, setActive] = useState(1);
@@ -15,8 +15,7 @@ const ProductDetailsInfo = ({ data }) => {
     data.images?.[0] ||
     data.image_Url?.[0]?.url ||
     "";
-  const shopAvatar =
-    avatar && !avatar.startsWith("http") ? `${backend_url}${avatar}` : avatar;
+  const shopAvatar = getImageUrl(avatar);
   const shopProducts =
     products?.filter(
       (product) => String(product.shopId) === String(shop._id)

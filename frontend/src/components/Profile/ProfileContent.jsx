@@ -14,7 +14,8 @@ import Button from "@mui/material/Button";
 import { Link } from "react-router-dom";
 import axios from "axios";
 import { toast } from "react-toastify";
-import { backend_url, server } from "../../server.js";
+import { server } from "../../server.js";
+import getImageUrl from "../../utils/getImageUrl.js";
 import {
   deleteUserAddress,
   updateAvatar,
@@ -91,13 +92,7 @@ const ProfileContent = ({ active }) => {
           <div className="flex justify-center w-full">
             <div className="relative">
               <img
-                src={
-                  typeof user?.avatar === "string"
-                    ? user.avatar
-                    : user?.avatar?.url
-                      ? `${backend_url}${user.avatar.url}`
-                      : "/vite.svg"
-                }
+                src={getImageUrl(user?.avatar) || "/vite.svg"}
                 className="w-[150px] h-[150px] rounded-full object-cover border-[3px] border-[#3ad132]"
                 alt=""
               />

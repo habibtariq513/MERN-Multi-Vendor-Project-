@@ -9,7 +9,7 @@ import {
 } from "react-icons/ai";
 import { Link } from "react-router-dom";
 import styles from "../../../styles/styles.js";
-import { backend_url } from "../../../server.js";
+import getImageUrl from "../../../utils/getImageUrl.js";
 import ProductDetailsCard from "../ProductDetailsCard/ProductDetailsCard.jsx";
 import { useDispatch, useSelector } from "react-redux";
 import { toast } from "react-toastify";
@@ -26,13 +26,7 @@ const ProductCard = ({ data, isShop = false, isEvent = false }) => {
   const itemId = data._id || data.id || data.name;
   const productUrl = `/product/${encodeURIComponent(itemId)}`;
   const rating = Math.max(0, Math.min(5, Math.round(data.ratings || 0)));
-  const uploadedImage = data.images?.[0];
-  const imageUrl =
-    (isShop || isEvent) && uploadedImage
-      ? `${backend_url}${uploadedImage}`
-      : uploadedImage
-        ? `${backend_url}${uploadedImage}`
-        : data.image_Url?.[0]?.url || "";
+  const imageUrl = getImageUrl(data.images?.[0] || data.image_Url?.[0]);
   const originalPrice = data.originalPrice ?? data.price;
   const discountPrice =
     data.discountPrice ?? data.discount_price ?? originalPrice;

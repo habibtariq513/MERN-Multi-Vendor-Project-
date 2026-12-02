@@ -3,7 +3,8 @@ import { useSelector } from "react-redux";
 import axios from "axios";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import styles from "../../styles/styles.js";
-import { backend_url, server } from "../../server.js";
+import { server } from "../../server.js";
+import getImageUrl from "../../utils/getImageUrl.js";
 import { toast } from "react-toastify";
 
 const ShopInfo = ({ isOwner }) => {
@@ -37,12 +38,7 @@ const ShopInfo = ({ isOwner }) => {
     }
   };
 
-  const avatar = data?.avatar?.url || data?.avatar;
-  const avatarUrl = avatar
-    ? avatar.startsWith("http")
-      ? avatar
-      : `${backend_url}${avatar}`
-    : "";
+  const avatarUrl = getImageUrl(data?.avatar);
   const shopProducts =
     products?.filter((product) => String(product.shopId) === String(id)) || [];
   const allShopProducts =

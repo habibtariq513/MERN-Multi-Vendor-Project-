@@ -5,7 +5,8 @@ import { useSearchParams } from "react-router-dom";
 import { AiOutlineCamera } from "react-icons/ai";
 import Header from "../components/Layout/Header.jsx";
 import styles from "../styles/styles.js";
-import { backend_url, server } from "../server.js";
+import { server } from "../server.js";
+import getImageUrl from "../utils/getImageUrl.js";
 
 const UserInboxPage = () => {
   const { user } = useSelector((state) => state.user);
@@ -98,7 +99,7 @@ const UserInboxPage = () => {
                   {item.text && <p>{item.text}</p>}
                   {item.images && (
                     <img
-                      src={`${backend_url}${item.images}`}
+                      src={getImageUrl(item.images)}
                       alt="Chat upload"
                       className="mt-2 max-h-[300px] max-w-full rounded object-contain"
                     />

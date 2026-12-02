@@ -6,6 +6,7 @@ const catchAsyncErrors = require("../middleware/catchAsyncErrors");
 const ErrorHandler = require("../utils/ErrorHandler");
 const unlinkUploadedFiles = require("../utils/unlinkUploadedFiles");
 const { upload } = require("../multer");
+const { uploadBufferToCloudinary } = require("../utils/cloudinary");
 const { isSeller } = require("../middleware/auth");
 const { isAuthenticated, isAdmin } = require("../middleware/auth");
 
@@ -40,9 +41,18 @@ router.post(
         return next(new ErrorHandler("Shop Id is invalid!", 400));
       }
 
+      const files = req.files || [];
+      if (files.length === 0) {
+        return next(new ErrorHandler("Please upload at least one event image", 400));
+      }
+      const uploadedImages = await Promise.all(
+        files.map((file) =>
+          uploadBufferToCloudinary(file.buffer, "multi-vendor/events")
+        )
+      );
       const eventData = {
         ...req.body,
-        images: (req.files || []).map((file) => file.filename),
+        images: uploadedImages.map((image) => image.secure_url),
         shop,
       };
       const event = await Event.create(eventData);

@@ -4,6 +4,8 @@ const Messages = require("../model/messages");
 const catchAsyncErrors = require("../middleware/catchAsyncErrors");
 const { upload } = require("../multer");
 const { isAuthenticated } = require("../middleware/auth");
+const ErrorHandler = require("../utils/ErrorHandler");
+const { uploadBufferToCloudinary } = require("../utils/cloudinary");
 
 const router = express.Router();
 
@@ -50,16 +52,27 @@ router.post(
   "/create-new-message",
   isAuthenticated,
   upload.single("images"),
-  catchAsyncErrors(async (req, res) => {
+  catchAsyncErrors(async (req, res, next) => {
+    const text = req.body.text || "";
+    if (!req.file && !text.trim()) {
+      return next(new ErrorHandler("Please add text or upload an image", 400));
+    }
+
+    const uploadedImage = req.file
+      ? await uploadBufferToCloudinary(
+          req.file.buffer,
+          "multi-vendor/messages"
+        )
+      : null;
     const messageData = {
       conversationId: req.body.conversationId,
-      text: req.body.text || "",
+      text,
       sender: req.body.sender,
-      ...(req.file && { images: req.file.filename }),
+      ...(uploadedImage && { images: uploadedImage.secure_url }),
     };
     const message = await Messages.create(messageData);
     await Conversation.findByIdAndUpdate(req.body.conversationId, {
-      lastMessage: req.body.text || "Sent an image",
+      lastMessage: text || "Sent an image",
       lastMessageId: message._id,
     });
     res.status(201).json({ success: true, message });

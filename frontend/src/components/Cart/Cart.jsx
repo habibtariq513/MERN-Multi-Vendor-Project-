@@ -7,7 +7,7 @@ import { Link } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { toast } from "react-toastify";
 import { addToCart, removeFromCart } from "../../redux/actions/cart.js";
-import { backend_url } from "../../server.js";
+import getImageUrl from "../../utils/getImageUrl.js";
 
 const Cart = ({ setOpenCart }) => {
   const { cart } = useSelector((state) => state.cart);
@@ -79,9 +79,7 @@ const CartSingle = ({ data }) => {
     data.price ??
     0;
   const totalPrice = price * value;
-  const image = data.images?.[0]
-    ? `${backend_url}${data.images[0]}`
-    : data.image_Url?.[0]?.url || "";
+  const image = getImageUrl(data.images?.[0] || data.image_Url?.[0]);
 
   const increment = () => {
     if (typeof data.stock === "number" && value >= data.stock) {

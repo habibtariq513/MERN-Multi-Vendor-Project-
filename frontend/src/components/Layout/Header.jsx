@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import styles from "../../styles/styles.js";
 import { categoriesData } from "../../static/data.js";
-import { backend_url } from "../../server.js";
+import getImageUrl from "../../utils/getImageUrl.js";
 import {
   AiOutlineHeart,
   AiOutlineSearch,
@@ -56,9 +56,7 @@ const Header = ({ activeHeading }) => {
 
   const searchResults = searchData.map((product) => {
     const productId = product._id || product.id || product.name;
-    const imageUrl = product.images?.[0]
-      ? `${backend_url}${product.images[0]}`
-      : product.image_Url?.[0]?.url || "";
+    const imageUrl = getImageUrl(product.images?.[0] || product.image_Url?.[0]);
     return (
       <Link
         key={product.name}
@@ -235,9 +233,9 @@ const Header = ({ activeHeading }) => {
                   <div className="absolute bg-[#fff] z-10 shadow w-full left-0 p-3">
                     {searchData.map((item) => {
                       const productId = item._id || item.id || item.name;
-                      const imageUrl = item.images?.[0]
-                        ? `${backend_url}${item.images[0]}`
-                        : item.image_Url?.[0]?.url || "";
+                      const imageUrl = getImageUrl(
+                        item.images?.[0] || item.image_Url?.[0]
+                      );
                       return (
                         <Link
                           key={item.name}
@@ -275,9 +273,9 @@ const Header = ({ activeHeading }) => {
                 {isAuthenticated ? (
                   <div>
                     <Link to="/profile" onClick={() => setOpen(false)}>
-                      {typeof user?.avatar === "string" ? (
+                      {user?.avatar ? (
                         <img
-                          src={user.avatar}
+                          src={getImageUrl(user.avatar)}
                           alt=""
                           className="w-[60px] h-[60px] rounded-full border-[3px] border-[#0eae88]"
                         />

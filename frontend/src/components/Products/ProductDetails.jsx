@@ -8,7 +8,7 @@ import {
 import { Link, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import styles from "../../styles/styles.js";
-import { backend_url } from "../../server.js";
+import getImageUrl from "../../utils/getImageUrl.js";
 import { toast } from "react-toastify";
 import { addToCart } from "../../redux/actions/cart.js";
 import { addToWishlist, removeFromWishlist } from "../../redux/actions/wishlist.js";
@@ -45,15 +45,14 @@ const ProductDetails = ({ data }) => {
 
   const images =
     data.images?.length > 0
-      ? data.images.map((image) => `${backend_url}${image}`)
-      : data.image_Url?.map((image) => image.url) || [];
+      ? data.images.map(getImageUrl)
+      : data.image_Url?.map(getImageUrl) || [];
   const selectedImage = images[select] || images[0] || "";
   const firstImage = images[0] || "";
   const shop = data.shop || {};
   const avatar =
     shop.avatar?.url || shop.avatar || shop.shop_avatar?.url || firstImage;
-  const shopAvatar =
-    avatar && !avatar.startsWith("http") ? `${backend_url}${avatar}` : avatar;
+  const shopAvatar = getImageUrl(avatar);
   const originalPrice = data.originalPrice ?? data.price;
   const discountPrice =
     data.discountPrice ?? data.discount_price ?? originalPrice;

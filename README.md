@@ -41,7 +41,7 @@ The project is built with MongoDB, Express, React, and Node.js. The frontend is 
 ### Administer
 - Open a role-protected admin dashboard for platform overview and management of users, sellers, products, events, and orders.
 
-Payment providers require valid credentials and provider-side configuration for live transactions. Local message and product image uploads are stored on the backend filesystem; see [Deployment notes](#deployment-notes) before using uploads in a serverless deployment.
+Payment providers require valid credentials and provider-side configuration for live transactions. Uploaded shop, user, product, event, and chat images are streamed to Cloudinary rather than stored on the backend filesystem.
 
 ## Built with
 
@@ -65,7 +65,6 @@ Payment providers require valid credentials and provider-side configuration for 
 │   ├── db/              # MongoDB connection
 │   ├── middleware/      # Authentication, uploads, and errors
 │   ├── model/           # Mongoose models
-│   ├── uploads/         # Local uploaded files
 │   ├── app.js           # Express app and API route registration
 │   ├── server.js        # Local server entry point
 │   └── vercel.json      # Backend Vercel configuration
@@ -130,6 +129,9 @@ Use the example files as templates; do not commit real credentials.
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD` | Alternative SMTP host/user/password variable names supported by the mail helper. |
 | `STRIPE_SECRET_KEY` | Backend Stripe secret key. |
 | `STRIPE_API_KEY` | Stripe publishable key returned by the backend API. |
+| `CLOUDINARY_CLOUD_NAME` | Cloudinary cloud name used for image uploads. |
+| `CLOUDINARY_API_KEY` | Cloudinary API key. |
+| `CLOUDINARY_API_SECRET` | Cloudinary API secret; keep it private. |
 
 #### Frontend (`frontend/.env.local`)
 
@@ -169,7 +171,8 @@ The repository includes Vercel configuration for deploying the frontend and back
 
 ### Deployment notes
 
-- Vercel serverless functions have an ephemeral filesystem. Files written to `backend/uploads` (including chat and product images) are not durable across deployments or instances. Use persistent object storage or a media service before relying on uploads in production.
+- Configure all three Cloudinary credentials in both local backend configuration and the backend Vercel project. Uploads use in-memory Multer buffers and Cloudinary folders under `multi-vendor/`; the backend does not serve a local `/uploads` directory.
+- Image uploads are limited to 5 MB and image MIME types by the backend upload middleware.
 - Keep database, JWT, SMTP, and payment secrets in the hosting provider's environment settings, never in source control or frontend variables.
 - Frontend variables are bundled into the browser build. Only put public client configuration (such as Stripe publishable keys and PayPal client IDs) in `VITE_*` variables; never expose secret keys there.
 

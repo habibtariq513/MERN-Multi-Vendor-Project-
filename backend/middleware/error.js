@@ -1,8 +1,17 @@
 const ErrorHandler = require("../utils/ErrorHandler");
+const multer = require("multer");
 
 module.exports = (err, req, res, next) => {
   err.statusCode = err.statusCode || 500;
   err.message = err.message || "Internal server Error";
+
+  if (err instanceof multer.MulterError) {
+    const message =
+      err.code === "LIMIT_FILE_SIZE"
+        ? "Images must be 5 MB or smaller"
+        : "Invalid image upload";
+    err = new ErrorHandler(message, 400);
+  }
 
   // wrong mongodb id error
   if (err.name === "CastError") {

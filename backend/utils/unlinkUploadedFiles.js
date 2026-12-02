@@ -2,35 +2,29 @@ const fs = require("fs");
 const path = require("path");
 
 const unlinkUploadedFiles = (fileTarget) => {
-  if (!fileTarget) return;
+  if (fileTarget == null) return;
 
   const files = Array.isArray(fileTarget) ? fileTarget : [fileTarget];
 
   for (const item of files) {
     const filePathOrUrl =
-      typeof item === "string"
-        ? item
-        : item?.url || item?.path || item?.filename;
+      typeof item === "string" ? item : item?.url || item?.path || item?.filename;
 
-    if (!filePathOrUrl) continue;
+    if (typeof filePathOrUrl !== "string" || !filePathOrUrl) continue;
 
-    // Cloudinary URLs are hosted remotely and do not exist on local disk
-    if (
-      filePathOrUrl.startsWith("http://") ||
-      filePathOrUrl.startsWith("https://")
-    ) {
-      continue;
-    }
+    if (/^https?:\/\//i.test(filePathOrUrl)) continue;
 
-    const resolvedPath = path.isAbsolute(filePathOrUrl)
-      ? filePathOrUrl
-      : path.join(__dirname, "../uploads", path.basename(filePathOrUrl));
+    const filename = path.basename(filePathOrUrl);
+    if (!filename || filename === "." || filename === "..") continue;
 
-    if (fs.existsSync(resolvedPath)) {
-      try {
+    const resolvedPath = path.join(__dirname, "../uploads", filename);
+    try {
+      if (fs.existsSync(resolvedPath)) {
         fs.unlinkSync(resolvedPath);
-      } catch (err) {
-        // Ignore cleanup errors on read-only/serverless environments
+      }
+    } catch (error) {
+      if (error.code !== "ENOENT" && error.code !== "EROFS") {
+        throw error;
       }
     }
   }

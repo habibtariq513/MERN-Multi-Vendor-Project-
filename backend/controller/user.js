@@ -1,12 +1,11 @@
 const express = require("express");
-const path = require("path");
 const bcrypt = require("bcryptjs");
 const User = require("../model/user");
 const router = express.Router();
 const { upload } = require("../multer");
+const { uploadBufferToCloudinary } = require("../utils/cloudinary");
 const ErrorHandler = require("../utils/ErrorHandler");
 const catchAsyncErrors = require("../middleware/catchAsyncErrors");
-const fs = require("fs");
 const jwt = require("jsonwebtoken");
 const sendMail = require("../utils/sendMail");
 const sendToken = require("../utils/jwtToken");
@@ -91,29 +90,23 @@ router.post(
       const userEmail = await User.findOne({ email });
 
       if (userEmail) {
-        if (uploadedFile) {
-          const filename = path.basename(uploadedFile.filename);
-          const filePath = path.join(__dirname, "../uploads", filename);
-          fs.unlink(filePath, (err) => {
-            if (err) {
-              console.log(err);
-              return next(new ErrorHandler("Error deleting file", 500));
-            }
-            return next(new ErrorHandler("User already exists", 400));
-          });
-          return;
-        }
         return next(new ErrorHandler("User already exists", 400));
       }
 
+      const uploadedAvatar = uploadedFile
+        ? await uploadBufferToCloudinary(
+            uploadedFile.buffer,
+            "multi-vendor/users"
+          )
+        : null;
       const user = {
         name,
         email,
         password: await bcrypt.hash(password, 10),
-        ...(uploadedFile && {
+        ...(uploadedAvatar && {
           avatar: {
-            public_id: path.basename(uploadedFile.filename),
-            url: path.basename(uploadedFile.filename),
+            public_id: uploadedAvatar.public_id,
+            url: uploadedAvatar.secure_url,
           },
         }),
       };
@@ -139,7 +132,7 @@ router.post(
         return next(new ErrorHandler(error.message, 500));
       }
     } catch (error) {
-      return next(new ErrorHandler(error.message, 400));
+      return next(error);
     }
   }
 );
@@ -230,18 +223,13 @@ router.put(
       return next(new ErrorHandler("User not found", 400));
     }
 
-    if (user.avatar?.url) {
-      const oldFilename = path.basename(user.avatar.url);
-      const oldFilePath = path.join(__dirname, "../uploads", oldFilename);
-      if (fs.existsSync(oldFilePath)) {
-        fs.unlinkSync(oldFilePath);
-      }
-    }
-
-    const filename = path.basename(req.file.filename);
+    const uploadedAvatar = await uploadBufferToCloudinary(
+      req.file.buffer,
+      "multi-vendor/users"
+    );
     user.avatar = {
-      public_id: filename,
-      url: filename,
+      public_id: uploadedAvatar.public_id,
+      url: uploadedAvatar.secure_url,
     };
     await user.save();
 

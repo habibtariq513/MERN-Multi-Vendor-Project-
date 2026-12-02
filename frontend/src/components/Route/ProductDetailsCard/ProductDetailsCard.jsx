@@ -7,7 +7,7 @@ import {
 } from "react-icons/ai";
 import { RxCross1 } from "react-icons/rx";
 import styles from "../../../styles/styles.js";
-import { backend_url } from "../../../server.js";
+import getImageUrl from "../../../utils/getImageUrl.js";
 import { useDispatch, useSelector } from "react-redux";
 import { toast } from "react-toastify";
 import { addToCart } from "../../../redux/actions/cart.js";
@@ -38,12 +38,9 @@ const ProductDetailsCard = ({ setOpen, data }) => {
   if (!data) return null;
 
   const shop = data.shop || {};
-  const image = data.images?.[0]
-    ? `${backend_url}${data.images[0]}`
-    : data.image_Url?.[0]?.url;
+  const image = getImageUrl(data.images?.[0] || data.image_Url?.[0]);
   const avatar = shop.avatar?.url || shop.avatar || shop.shop_avatar?.url;
-  const shopAvatar =
-    avatar && !avatar.startsWith("http") ? `${backend_url}${avatar}` : avatar;
+  const shopAvatar = getImageUrl(avatar);
   const originalPrice = data.originalPrice ?? data.price;
   const discountPrice =
     data.discountPrice ?? data.discount_price ?? originalPrice;

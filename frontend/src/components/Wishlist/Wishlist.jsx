@@ -9,7 +9,7 @@ import {
   removeFromWishlist,
 } from "../../redux/actions/wishlist.js";
 import { addToCart } from "../../redux/actions/cart.js";
-import { backend_url } from "../../server.js";
+import getImageUrl from "../../utils/getImageUrl.js";
 
 const Wishlist = ({ setOpenWishlist }) => {
   const { wishlist } = useSelector((state) => state.wishlist);
@@ -54,9 +54,7 @@ const WishlistSingle = ({ data }) => {
     data.discount_price ??
     data.price ??
     0;
-  const image = data.images?.[0]
-    ? `${backend_url}${data.images[0]}`
-    : data.image_Url?.[0]?.url || "";
+  const image = getImageUrl(data.images?.[0] || data.image_Url?.[0]);
 
   const addItemToCart = () => {
     if (typeof data.stock === "number" && data.stock < 1) {

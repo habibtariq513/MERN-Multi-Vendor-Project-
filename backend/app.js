@@ -44,7 +44,6 @@ app.use(
     credentials: true,
   })
 );
-app.use("/", express.static(path.join(__dirname, "uploads")));
 app.use(bodyParser.urlencoded({ extended: true, limit: "50mb" }));
 app.use(async (req, res, next) => {
   try {

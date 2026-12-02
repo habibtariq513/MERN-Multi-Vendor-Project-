@@ -8,6 +8,11 @@ cloudinary.config({
 
 const uploadBufferToCloudinary = (buffer, folder = "multi-vendor") => {
   return new Promise((resolve, reject) => {
+    if (!Buffer.isBuffer(buffer)) {
+      reject(new Error("An image buffer is required for Cloudinary upload"));
+      return;
+    }
+
     const stream = cloudinary.uploader.upload_stream(
       {
         folder,
@@ -15,9 +20,12 @@ const uploadBufferToCloudinary = (buffer, folder = "multi-vendor") => {
       },
       (error, result) => {
         if (error) {
-          return reject(error);
+          reject(error);
+        } else if (!result) {
+          reject(new Error("Cloudinary did not return an upload result"));
+        } else {
+          resolve(result);
         }
-        resolve(result);
       }
     );
     stream.end(buffer);
