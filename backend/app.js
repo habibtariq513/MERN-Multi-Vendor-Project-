@@ -30,12 +30,26 @@ app.use(cookieParser());
 app.use(
   cors({
     origin: (origin, callback) => {
+      const normalizedOrigin = origin ? origin.replace(/\/+$/, "") : "";
       const allowedOrigins = [
         process.env.FRONTEND_URL,
+        "https://mern-multi-vendor-project-9mz6.vercel.app",
         "http://localhost:5173",
         "http://127.0.0.1:5173",
-      ].filter(Boolean);
-      if (!origin || allowedOrigins.includes(origin)) {
+      ]
+        .filter(Boolean)
+        .map((url) => url.replace(/\/+$/, ""));
+
+      const isVercelPreview =
+        /^https:\/\/mern-multi-vendor-project-9mz6(-[a-z0-9-]+)?\.vercel\.app$/i.test(
+          normalizedOrigin
+        );
+
+      if (
+        !origin ||
+        allowedOrigins.includes(normalizedOrigin) ||
+        isVercelPreview
+      ) {
         callback(null, true);
       } else {
         callback(new Error("Not allowed by CORS"));
