@@ -35,6 +35,7 @@ import {
   ShopCreateEventsPage,
   ShopDashboardPage,
   ShopAllOrdersPage,
+  ShopSettingsPage,
 } from "./ShopRoutes.js";
 import AdminDashboardPage from "./pages/Admin/AdminDashboardPage.jsx";
 import AdminListPage from "./pages/Admin/AdminListPage.jsx";
@@ -172,6 +173,14 @@ function App() {
         element={
           <SellerProtectedRoute>
             <ShopAllOrdersPage />
+          </SellerProtectedRoute>
+        }
+      />
+      <Route
+        path="/settings"
+        element={
+          <SellerProtectedRoute>
+            <ShopSettingsPage />
           </SellerProtectedRoute>
         }
       />

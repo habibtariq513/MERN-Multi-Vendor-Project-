@@ -203,6 +203,43 @@ router.get(
   })
 );
 
+router.put(
+  "/update-shop-info",
+  isSeller,
+  catchAsyncErrors(async (req, res, next) => {
+    const { name, description, address, phoneNumber, zipCode } = req.body;
+
+    if (!name?.trim() || !address?.trim()) {
+      return next(new ErrorHandler("Shop name and address are required", 400));
+    }
+
+    const parsedPhoneNumber = Number(phoneNumber);
+    const parsedZipCode = Number(zipCode);
+    if (!Number.isFinite(parsedPhoneNumber) || !Number.isFinite(parsedZipCode)) {
+      return next(
+        new ErrorHandler("Please provide a valid phone number and zip code", 400)
+      );
+    }
+
+    const shop = await Shop.findById(req.seller._id);
+    if (!shop) {
+      return next(new ErrorHandler("Shop doesn't exist", 404));
+    }
+
+    shop.name = name.trim();
+    shop.description = description?.trim() || "";
+    shop.address = address.trim();
+    shop.phoneNumber = parsedPhoneNumber;
+    shop.zipCode = parsedZipCode;
+    await shop.save();
+
+    res.status(200).json({
+      success: true,
+      seller: shop,
+    });
+  })
+);
+
 router.get(
   "/logout",
   catchAsyncErrors(async (req, res) => {

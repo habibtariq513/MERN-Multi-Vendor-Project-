@@ -1,11 +1,13 @@
 import React from "react";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import EventCard from "../components/Events/EventCard.jsx";
 import Footer from "../components/Layout/Footer.jsx";
 import Header from "../components/Layout/Header.jsx";
+import { getAllEvents } from "../redux/actions/event.js";
 
 const EventsPage = () => {
-  const { allEvents, isLoading } = useSelector((state) => state.events);
+  const dispatch = useDispatch();
+  const { allEvents, isLoading, error } = useSelector((state) => state.events);
 
   return (
     <div>
@@ -17,6 +19,17 @@ const EventsPage = () => {
           ))
         ) : isLoading ? (
           <p>Loading events...</p>
+        ) : error ? (
+          <div className="pb-12 text-center" role="alert">
+            <p className="mb-3">{error}</p>
+            <button
+              type="button"
+              onClick={() => dispatch(getAllEvents())}
+              className="rounded bg-[#3957db] px-4 py-2 text-white hover:bg-[#2f49bd]"
+            >
+              Try again
+            </button>
+          </div>
         ) : (
           <p>No events available.</p>
         )}

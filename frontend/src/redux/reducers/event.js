@@ -28,6 +28,12 @@ export const eventReducer = createReducer(initialState, (builder) => {
     .addCase("eventCreateSuccess", (state, action) => {
       state.isLoading = false;
       state.event = action.payload;
+      state.allEvents = [
+        action.payload,
+        ...(state.allEvents || []).filter(
+          (event) => String(event._id) !== String(action.payload._id)
+        ),
+      ];
       state.success = true;
       state.error = null;
     })

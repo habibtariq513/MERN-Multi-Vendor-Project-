@@ -28,9 +28,25 @@ const Header = ({ activeHeading }) => {
   const [openWishlist, setOpenWishlist] = useState(false);
   const [open, setOpen] = useState(false);
   const { isAuthenticated, user } = useSelector((state) => state.user);
+  const { isSeller, seller } = useSelector((state) => state.seller);
   const { allProducts } = useSelector((state) => state.products);
   const { cart } = useSelector((state) => state.cart);
   const { wishlist } = useSelector((state) => state.wishlist);
+  const accountLink = isSeller
+    ? "/dashboard"
+    : isAuthenticated
+      ? "/profile"
+      : "/login";
+  const accountLabel = isSeller
+    ? "Seller dashboard"
+    : isAuthenticated
+      ? "My profile"
+      : "Sign in";
+  const accountAvatar = getImageUrl(
+    isSeller ? seller?.avatar : user?.avatar
+  );
+  const sellerActionPath = isSeller ? "/dashboard" : "/shop-create";
+  const sellerActionLabel = isSeller ? "Seller Dashboard" : "Become Seller";
 
   useEffect(() => {
     const handleScroll = () => setActive(window.scrollY > 70);
@@ -160,8 +176,24 @@ const Header = ({ activeHeading }) => {
           {cart?.length || 0}
         </span>
       </button>
-      <Link to="/login" aria-label="Sign in">
-        <CgProfile size={30} color="rgb(255 255 255 / 83%)" />
+      <Link
+        to={accountLink}
+        aria-label={accountLabel}
+        title={accountLabel}
+        className="flex items-center gap-2"
+      >
+        {accountAvatar ? (
+          <img
+            src={accountAvatar}
+            alt=""
+            className="h-[30px] w-[30px] rounded-full object-cover"
+          />
+        ) : (
+          <CgProfile size={30} color="rgb(255 255 255 / 83%)" />
+        )}
+        <span className="hidden text-sm 800px:inline">
+          {isSeller ? "Dashboard" : isAuthenticated ? "Profile" : "Sign in"}
+        </span>
       </Link>
     </div>
   );
@@ -269,12 +301,11 @@ const Header = ({ activeHeading }) => {
                   </div>
                 )}
               </div>
-
               <Navbar active={activeHeading} />
               <div className={`${styles.button} ml-4 !rounded-[4px]`}>
-                <Link to="/shop-create">
+                <Link to={sellerActionPath} onClick={() => setOpen(false)}>
                   <h1 className="text-[#fff] flex items-center">
-                    Become Seller <IoIosArrowForward className="ml-1" />
+                    {sellerActionLabel} <IoIosArrowForward className="ml-1" />
                   </h1>
                 </Link>
               </div>
@@ -283,7 +314,24 @@ const Header = ({ activeHeading }) => {
               <br />
 
               <div className="flex w-full justify-center">
-                {isAuthenticated ? (
+                {isSeller ? (
+                  <Link
+                    to="/dashboard"
+                    onClick={() => setOpen(false)}
+                    className="flex flex-col items-center text-[#000000b7]"
+                  >
+                    {seller?.avatar ? (
+                      <img
+                        src={getImageUrl(seller.avatar)}
+                        alt=""
+                        className="w-[60px] h-[60px] rounded-full border-[3px] border-[#0eae88]"
+                      />
+                    ) : (
+                      <CgProfile size={60} className="text-[#0eae88]" />
+                    )}
+                    <span className="mt-2">Seller Dashboard</span>
+                  </Link>
+                ) : isAuthenticated ? (
                   <div>
                     <Link to="/profile" onClick={() => setOpen(false)}>
                       {user?.avatar ? (
@@ -337,9 +385,12 @@ const Header = ({ activeHeading }) => {
             )}
           </Link>
           {searchBox}
-          <Link to="/shop-create" className={`${styles.button} hidden 800px:flex`}>
+          <Link
+            to={sellerActionPath}
+            className={`${styles.button} hidden 800px:flex`}
+          >
             <span className="flex items-center text-[#fff]">
-              Become Seller <IoIosArrowForward className="ml-1" />
+              {sellerActionLabel} <IoIosArrowForward className="ml-1" />
             </span>
           </Link>
         </div>
@@ -372,10 +423,10 @@ const Header = ({ activeHeading }) => {
             <Navbar active={activeHeading} />
           </div>
           <Link
-            to="/shop-create"
+            to={sellerActionPath}
             className="flex items-center justify-center text-sm font-medium text-white 800px:hidden"
           >
-            Become Seller <IoIosArrowForward className="ml-1" />
+            {sellerActionLabel} <IoIosArrowForward className="ml-1" />
           </Link>
         </div>
       </div>

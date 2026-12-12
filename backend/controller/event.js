@@ -86,9 +86,9 @@ router.get(
   "/get-all-events",
   catchAsyncErrors(async (req, res, next) => {
     try {
-      const events = await Event.find();
+      const events = await Event.find().sort({ createdAt: -1 });
 
-      res.status(201).json({
+      res.status(200).json({
         success: true,
         events,
       });
