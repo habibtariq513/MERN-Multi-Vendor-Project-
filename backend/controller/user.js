@@ -9,6 +9,7 @@ const catchAsyncErrors = require("../middleware/catchAsyncErrors");
 const jwt = require("jsonwebtoken");
 const sendMail = require("../utils/sendMail");
 const sendToken = require("../utils/jwtToken");
+const authCookieOptions = require("../utils/authCookieOptions");
 const { isAuthenticated } = require("../middleware/auth");
 const { isAdmin } = require("../middleware/auth");
 
@@ -342,12 +343,11 @@ router.get(
   isAuthenticated,
   catchAsyncErrors(async (req, res, next) => {
     try {
-      res.cookie("token", null, {
-        expires: new Date(Date.now()),
-        httpOnly: true,
-        sameSite: process.env.NODE_ENV === "PRODUCTION" ? "none" : "lax",
-        secure: process.env.NODE_ENV === "PRODUCTION",
-      });
+      res.cookie(
+        "token",
+        null,
+        authCookieOptions({ expires: new Date(Date.now()) })
+      );
       res.status(201).json({
         success: true,
         message: "Log out successful!",

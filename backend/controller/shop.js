@@ -8,6 +8,7 @@ const ErrorHandler = require("../utils/ErrorHandler");
 const { upload } = require("../multer");
 const sendShopToken = require("../utils/shopToken");
 const { uploadBufferToCloudinary } = require("../utils/cloudinary");
+const authCookieOptions = require("../utils/authCookieOptions");
 const { isSeller } = require("../middleware/auth");
 const { isAuthenticated, isAdmin } = require("../middleware/auth");
 
@@ -50,7 +51,9 @@ router.post("/create-shop", upload.single("file"), async (req, res, next) => {
     const sellerEmail = await Shop.findOne({ email });
 
     if (sellerEmail) {
-      return next(new ErrorHandler("User already exists", 400));
+      return next(
+        new ErrorHandler("A shop already exists with this email address", 400)
+      );
     }
 
     const uploaded = await uploadBufferToCloudinary(
@@ -125,7 +128,9 @@ router.post(
       const seller = await Shop.findOne({ email });
 
       if (seller) {
-        return next(new ErrorHandler("User already exists", 400));
+        return next(
+          new ErrorHandler("A shop already exists with this email address", 400)
+        );
       }
 
       const createdShop = await Shop.create({
@@ -201,12 +206,11 @@ router.get(
 router.get(
   "/logout",
   catchAsyncErrors(async (req, res) => {
-    res.cookie("seller_token", null, {
-      expires: new Date(Date.now()),
-      httpOnly: true,
-      sameSite: process.env.NODE_ENV === "PRODUCTION" ? "none" : "lax",
-      secure: process.env.NODE_ENV === "PRODUCTION",
-    });
+    res.cookie(
+      "seller_token",
+      null,
+      authCookieOptions({ expires: new Date(Date.now()) })
+    );
     res.status(201).json({
       success: true,
       message: "Log out successful!",

@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import styles from "../../styles/styles.js";
-import { categoriesData } from "../../static/data.js";
+import { categoriesData, productData } from "../../static/data.js";
 import getImageUrl from "../../utils/getImageUrl.js";
 import {
   AiOutlineHeart,
@@ -40,13 +40,26 @@ const Header = ({ activeHeading }) => {
   }, []);
 
   useEffect(() => {
-    const term = searchTerm.trim().toLowerCase();
+    const term = searchTerm.trim().toLowerCase().replace(/\s+/g, " ");
+    if (!term) {
+      setSearchData([]);
+      return;
+    }
+
+    const productsByName = new Map();
+    [...(allProducts || []), ...productData].forEach((product) => {
+      const name =
+        typeof product?.name === "string" ? product.name.trim() : "";
+      const normalizedName = name.toLowerCase().replace(/\s+/g, " ");
+      if (normalizedName && !productsByName.has(normalizedName)) {
+        productsByName.set(normalizedName, product);
+      }
+    });
+
     setSearchData(
-      term
-        ? (allProducts || []).filter((product) =>
-            product.name.toLowerCase().includes(term)
-          )
-        : []
+      [...productsByName.values()].filter((product) =>
+        product.name.toLowerCase().replace(/\s+/g, " ").includes(term)
+      )
     );
   }, [allProducts, searchTerm]);
 
