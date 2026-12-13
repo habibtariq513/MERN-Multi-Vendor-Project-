@@ -38,6 +38,7 @@ const ProductDetailsCard = ({ setOpen, data }) => {
   if (!data) return null;
 
   const shop = data.shop || {};
+  const rating = shop.ratings || data.ratings || 0;
   const image = getImageUrl(data.images?.[0] || data.image_Url?.[0]);
   const avatar = shop.avatar?.url || shop.avatar || shop.shop_avatar?.url;
   const shopAvatar = getImageUrl(avatar);
@@ -109,7 +110,7 @@ const ProductDetailsCard = ({ setOpen, data }) => {
                 <div>
                   <h3 className={styles.shop_name}>{shop.name || "Shop"}</h3>
                   <h5 className="pb-3 text-[15px]">
-                    ({shop.ratings ?? 0}) Ratings
+                    ({rating}) Ratings
                   </h5>
                 </div>
               </div>
