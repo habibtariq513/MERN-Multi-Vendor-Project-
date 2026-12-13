@@ -40,13 +40,13 @@ const CheckoutPage = () => {
           0
         )
     : 0;
-  const totalPrice = Math.max(0, subTotalPrice + shipping - discountPrice);
   const discountPrice = coupon
     ? Math.min(
         (eligibleSubtotal * Number(coupon.value)) / 100,
         coupon.maxAmount == null ? Infinity : Number(coupon.maxAmount)
       )
     : 0;
+  const totalPrice = Math.max(0, subTotalPrice + shipping - discountPrice);
 
   useEffect(() => {
     if (!user?.addresses?.length) return;
