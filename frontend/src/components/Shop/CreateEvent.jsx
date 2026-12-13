@@ -260,7 +260,11 @@ const CreateEvent = () => {
             onChange={handleImageChange}
           />
           <div className="w-full flex items-center flex-wrap">
-            <label htmlFor="upload">
+            <label
+              htmlFor="upload"
+              className="inline-flex cursor-pointer"
+              aria-label="Add event images"
+            >
               <AiOutlinePlusCircle
                 className="mt-3"
                 color="#555"
