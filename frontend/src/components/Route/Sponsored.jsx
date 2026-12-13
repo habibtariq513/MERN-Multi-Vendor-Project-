@@ -13,15 +13,15 @@ const Sponsored = () => {
     },
     {
       name: "LG",
-      src: "https://upload.wikimedia.org/wikipedia/commons/thumb/b/bf/LG_logo_%282015%29.svg/2560px-LG_logo_%282015%29.svg.png",
+      src: "https://cdn.simpleicons.org/lg/A50034",
     },
     {
       name: "Apple",
-      src: "https://www.vectorlogo.zone/logos/apple/apple-ar21.png",
+      src: "https://cdn.simpleicons.org/apple/000000",
     },
     {
       name: "Microsoft",
-      src: "https://www.vectorlogo.zone/logos/microsoft/microsoft-ar21.png",
+      src: "https://upload.wikimedia.org/wikipedia/commons/4/44/Microsoft_logo.svg",
     },
   ];
 
